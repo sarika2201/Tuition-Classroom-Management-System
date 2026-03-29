@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — EduAdmin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-page">
+
+<div class="login-card">
+  <div class="login-logo">
+    <div class="logo-icon">🎓</div>
+    <h1>EduAdmin</h1>
+    <p>Tuition Management System</p>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}" style="margin-bottom:16px">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form class="login-form" method="POST" action="{{ url_for('auth.login') }}">
+    <div class="form-group">
+      <label class="form-label" for="username">Username</label>
+      <input type="text" id="username" name="username" class="form-control"
+             placeholder="Enter your username" required autofocus>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="password">Password</label>
+      <input type="password" id="password" name="password" class="form-control"
+             placeholder="Enter your password" required>
+    </div>
+    <button type="submit" class="btn btn-primary login-btn">Sign In →</button>
+  </form>
+
+  <div class="login-hint">
+    Default credentials: <code>admin</code> / <code>admin123</code>
+  </div>
+</div>
+
+</body>
+</html>

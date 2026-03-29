@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}
+{% block page_title %}Attendance{% endblock %}
+{% block breadcrumb %}Home / Attendance{% endblock %}
+
+{% block content %}
+
+<!-- Stats -->
+<div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+  <div class="stat-card">
+    <div class="stat-icon green">✅</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ present_today }}</div>
+      <div class="stat-label">Present</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon red">❌</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ absent_today }}</div>
+      <div class="stat-label">Absent</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon amber">❓</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ not_marked }}</div>
+      <div class="stat-label">Not Marked</div>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2" style="gap:20px">
+
+  <!-- Mark Attendance -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📋 Mark Attendance</div>
+    </div>
+    <div class="card-body" style="padding-bottom:0">
+      <!-- Date & Filter controls -->
+      <form method="GET" action="{{ url_for('attendance.attendance') }}" style="margin-bottom:16px">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Date</label>
+            <input type="date" name="date" class="form-control"
+                   value="{{ selected_date }}" onchange="this.form.submit()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Filter by Course</label>
+            <select name="course_id" class="form-control" onchange="this.form.submit()">
+              <option value="">All Courses</option>
+              {% for c in courses %}
+              <option value="{{ c['id'] }}" {{ 'selected' if course_filter == c['id']|string }}>
+                {{ c['name'] }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </form>
+
+      <!-- Quick Mark All buttons -->
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <button type="button" class="btn btn-success btn-sm" onclick="markAll(true)">✅ Mark All Present</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="markAll(false)">❌ Mark All Absent</button>
+      </div>
+    </div>
+
+    {% if students %}
+    <form method="POST" action="{{ url_for('attendance.mark_attendance') }}" id="attForm">
+      <input type="hidden" name="date" value="{{ selected_date }}">
+      <input type="hidden" name="course_filter" value="{{ course_filter }}">
+
+      <div class="attendance-list">
+        {% for s in students %}
+        <div class="att-row">
+          <div>
+            <div class="att-student">{{ s['name'] }}</div>
+            <div class="att-course">{{ s['course_name'] or 'No course' }}</div>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" name="student_ids" value="{{ s['id'] }}"
+                   class="att-check"
+                   style="width:18px;height:18px;accent-color:var(--accent-green);cursor:pointer"
+                   {{ 'checked' if s['status'] == 'Present' }}>
+            <span class="badge {{ 'badge-green' if s['status'] == 'Present' else ('badge-red' if s['status'] == 'Absent' else 'badge-gray') }}"
+                  id="badge-{{ s['id'] }}">
+              {{ s['status'] or 'Not marked' }}
+            </span>
+          </label>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div style="padding:16px;border-top:1px solid var(--border)">
+        <button type="submit" class="btn btn-primary w-100">💾 Save Attendance for {{ selected_date }}</button>
+      </div>
+    </form>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">👨‍🎓</div>
+      <p>No students found. Add students first.</p>
+      <a href="{{ url_for('students.add_student') }}" class="btn btn-primary btn-sm">Add Student</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Attendance History -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📊 Daily Summary (Last 10 Days)</div>
+    </div>
+
+    {% if history %}
+    <div class="card-body" style="padding:16px 22px">
+      {% for h in history %}
+      {% set total = h['present_count'] + h['absent_count'] %}
+      {% set pct = (h['present_count'] / total * 100) if total > 0 else 0 %}
+      <div style="margin-bottom:16px">
+        <div class="flex-between text-sm" style="margin-bottom:6px">
+          <span class="fw-600">{{ h['date'] }}</span>
+          <span>
+            <span style="color:var(--accent-green)">{{ h['present_count'] }}P</span>
+            <span style="color:var(--text-muted);margin:0 4px">/</span>
+            <span style="color:var(--accent-red)">{{ h['absent_count'] }}A</span>
+          </span>
+        </div>
+        <div class="fee-bar">
+          <div class="fee-bar-fill {{ 'low' if pct < 50 else ('mid' if pct < 75 else '') }}"
+               style="width:{{ pct }}%"></div>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px">
+          {{ "{:.0f}".format(pct) }}% attendance rate
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📊</div>
+      <p>No attendance records yet.<br>Start marking attendance above.</p>
+    </div>
+    {% endif %}
+
+    <!-- Legend -->
+    <div style="padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:20px;font-size:12px;color:var(--text-muted)">
+      <span style="color:var(--accent-green)">■</span> Good (≥75%)
+      <span style="color:var(--accent)">■</span> Average (50–75%)
+      <span style="color:var(--accent-red)">■</span> Poor (&lt;50%)
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Update badge text when checkbox changes
+document.querySelectorAll('.att-check').forEach(cb => {
+  cb.addEventListener('change', function() {
+    const sid = this.value;
+    const badge = document.getElementById('badge-' + sid);
+    if (this.checked) {
+      badge.textContent = 'Present';
+      badge.className = 'badge badge-green';
+    } else {
+      badge.textContent = 'Absent';
+      badge.className = 'badge badge-red';
+    }
+  });
+});
+
+// Mark all present or absent
+function markAll(present) {
+  document.querySelectorAll('.att-check').forEach(cb => {
+    cb.checked = present;
+    const sid = cb.value;
+    const badge = document.getElementById('badge-' + sid);
+    if (present) {
+      badge.textContent = 'Present';
+      badge.className = 'badge badge-green';
+    } else {
+      badge.textContent = 'Absent';
+      badge.className = 'badge badge-red';
+    }
+  });
+}
+</script>
+{% endblock %}

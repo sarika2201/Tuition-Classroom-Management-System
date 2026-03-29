@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Tuition Manager{% endblock %} — EduAdmin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+</head>
+<body>
+
+<!-- Mobile Overlay -->
+<div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- ====== SIDEBAR ====== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🎓</div>
+    <h2>EduAdmin</h2>
+    <p>Tuition Management</p>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Main</div>
+    <a href="{{ url_for('dashboard.dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard.dashboard' }}">
+      <span class="nav-icon">🏠</span> Dashboard
+    </a>
+
+    <div class="nav-label">Academic</div>
+    <a href="{{ url_for('students.students') }}" class="{{ 'active' if 'students' in request.endpoint }}">
+      <span class="nav-icon">👨‍🎓</span> Students
+    </a>
+    <a href="{{ url_for('courses.courses') }}" class="{{ 'active' if 'courses' in request.endpoint }}">
+      <span class="nav-icon">📚</span> Courses
+    </a>
+
+    <div class="nav-label">Finance & Records</div>
+    <a href="{{ url_for('fees.fees') }}" class="{{ 'active' if 'fees' in request.endpoint }}">
+      <span class="nav-icon">💰</span> Fees
+    </a>
+    <a href="{{ url_for('attendance.attendance') }}" class="{{ 'active' if 'attendance' in request.endpoint }}">
+      <span class="nav-icon">📋</span> Attendance
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="{{ url_for('auth.logout') }}">
+      <span class="nav-icon">🚪</span> Logout
+    </a>
+  </div>
+</aside>
+
+<!-- ====== MAIN CONTENT ====== -->
+<div class="main-content">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div>
+      <div class="hamburger" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </div>
+      <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+      <div class="breadcrumb">{% block breadcrumb %}Home{% endblock %}</div>
+    </div>
+    <div class="topbar-right">
+      <div class="admin-badge">
+        <div class="admin-avatar">{{ session.get('admin_name', 'A')[0].upper() }}</div>
+        <span>{{ session.get('admin_name', 'Admin') }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">
+          {% if category == 'success' %}✅{% elif category == 'error' %}❌{% elif category == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Page Content -->
+  <div class="page-content">
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<script>
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+// Auto-hide flash messages after 4 seconds
+setTimeout(() => {
+  document.querySelectorAll('.flash').forEach(f => {
+    f.style.transition = 'opacity 0.4s';
+    f.style.opacity = '0';
+    setTimeout(() => f.remove(), 400);
+  });
+}, 4000);
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

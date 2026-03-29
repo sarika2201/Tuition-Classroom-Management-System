@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block breadcrumb %}Home / Overview{% endblock %}
+
+{% block content %}
+<!-- Stats Grid -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon purple">👨‍🎓</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ total_students }}</div>
+      <div class="stat-label">Total Students</div>
+      <div class="stat-sub">Present today: {{ today_present }}</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon blue">📚</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ total_courses }}</div>
+      <div class="stat-label">Active Courses</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green">💰</div>
+    <div class="stat-info">
+      <div class="stat-value money">₹{{ "{:,.0f}".format(total_collected) }}</div>
+      <div class="stat-label">Fees Collected</div>
+      <div class="stat-sub">Expected: ₹{{ "{:,.0f}".format(total_expected) }}</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon red">⚠️</div>
+    <div class="stat-info">
+      <div class="stat-value money">₹{{ "{:,.0f}".format(total_pending) }}</div>
+      <div class="stat-label">Pending Fees</div>
+      <div class="stat-sub">{{ defaulters|length }} defaulter(s)</div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Content Grid -->
+<div class="grid-2" style="gap:20px">
+
+  <!-- Course Distribution -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📊 Students per Course</div>
+      <a href="{{ url_for('courses.courses') }}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    <div class="card-body" style="padding:16px 22px">
+      {% if course_stats %}
+        {% for stat in course_stats %}
+        <div style="margin-bottom:16px">
+          <div class="flex-between text-sm" style="margin-bottom:6px">
+            <span class="fw-600">{{ stat['name'] }}</span>
+            <span class="text-muted">{{ stat['count'] }} student{{ 's' if stat['count'] != 1 }}</span>
+          </div>
+          <div class="fee-bar">
+            <div class="fee-bar-fill" style="width: {{ [[(stat['count'] / total_students * 100) if total_students > 0 else 0, 0]|max, 100]|min }}%"></div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state" style="padding:30px">
+          <div class="empty-icon">📚</div>
+          <p>No courses yet.</p>
+          <a href="{{ url_for('courses.add_course') }}" class="btn btn-primary btn-sm">Add Course</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Defaulters -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">🚨 Fee Defaulters</div>
+      <a href="{{ url_for('fees.fees') }}" class="btn btn-outline btn-sm">View Fees</a>
+    </div>
+    {% if defaulters %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Course</th>
+            <th>Pending</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in defaulters %}
+          <tr class="defaulter-row">
+            <td class="td-name">{{ d['name'] }}</td>
+            <td><span class="badge badge-blue">{{ d['course_name'] }}</span></td>
+            <td class="money" style="color:var(--accent-red);font-weight:700">₹{{ "{:,.0f}".format(d['pending']) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:30px">
+      <div class="empty-icon">🎉</div>
+      <p>No defaulters! All fees are cleared.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Recent Payments -->
+<div class="card mt-4">
+  <div class="card-header">
+    <div class="card-title">💳 Recent Payments</div>
+    <a href="{{ url_for('fees.fees') }}" class="btn btn-outline btn-sm">View All</a>
+  </div>
+  {% if recent_payments %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Course</th>
+          <th>Month</th>
+          <th>Amount</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in recent_payments %}
+        <tr>
+          <td class="td-name">{{ p['student_name'] }}</td>
+          <td><span class="badge badge-purple">{{ p['course_name'] or '—' }}</span></td>
+          <td class="text-muted">{{ p['month'] }}</td>
+          <td class="money fw-600" style="color:var(--accent-green)">₹{{ "{:,.0f}".format(p['amount']) }}</td>
+          <td class="td-muted">{{ p['payment_date'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">💸</div>
+    <p>No payments recorded yet.</p>
+    <a href="{{ url_for('fees.fees') }}" class="btn btn-primary btn-sm">Record Payment</a>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block page_title %}Students{% endblock %}
+{% block breadcrumb %}Home / Students{% endblock %}
+
+{% block content %}
+
+<!-- Search & Filters -->
+<div class="card mb-6">
+  <div class="card-body" style="padding:16px 22px">
+    <form method="GET" action="{{ url_for('students.students') }}">
+      <div class="search-bar">
+        <div class="search-input-wrap" style="flex:2">
+          <span class="search-icon">🔍</span>
+          <input type="text" name="search" class="form-control"
+                 placeholder="Search by name, email, or phone..."
+                 value="{{ search }}">
+        </div>
+        <select name="course_id" class="form-control" style="max-width:200px">
+          <option value="">All Courses</option>
+          {% for c in courses %}
+          <option value="{{ c['id'] }}" {{ 'selected' if course_filter == c['id']|string }}>
+            {{ c['name'] }}
+          </option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary">Filter</button>
+        {% if search or course_filter %}
+        <a href="{{ url_for('students.students') }}" class="btn btn-outline">Clear</a>
+        {% endif %}
+        <a href="{{ url_for('students.add_student') }}" class="btn btn-success">+ Add Student</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Students Table -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">👨‍🎓 All Students
+      <span class="badge badge-gray" style="margin-left:6px">{{ students|length }}</span>
+    </div>
+  </div>
+
+  {% if students %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Email</th>
+          <th>Course</th>
+          <th>Paid</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        {% set pending = (s['course_fees'] or 0) - (s['total_paid'] or 0) %}
+        <tr class="{{ 'defaulter-row' if pending > 0 }}">
+          <td class="td-muted">{{ loop.index }}</td>
+          <td>
+            <a href="{{ url_for('students.view_student', student_id=s['id']) }}"
+               style="color:var(--primary);font-weight:600">{{ s['name'] }}</a>
+          </td>
+          <td class="td-muted">{{ s['phone'] or '—' }}</td>
+          <td class="td-muted">{{ s['email'] or '—' }}</td>
+          <td>
+            {% if s['course_name'] %}
+            <span class="badge badge-blue">{{ s['course_name'] }}</span>
+            {% else %}
+            <span class="badge badge-gray">No Course</span>
+            {% endif %}
+          </td>
+          <td class="money">₹{{ "{:,.0f}".format(s['total_paid'] or 0) }}</td>
+          <td>
+            {% if pending > 0 %}
+              <span class="badge badge-red">Pending ₹{{ "{:,.0f}".format(pending) }}</span>
+            {% else %}
+              <span class="badge badge-green">Paid ✓</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="flex gap-2">
+              <a href="{{ url_for('students.view_student', student_id=s['id']) }}"
+                 class="btn btn-outline btn-sm btn-icon" title="View">👁</a>
+              <a href="{{ url_for('students.edit_student', student_id=s['id']) }}"
+                 class="btn btn-outline btn-sm btn-icon" title="Edit">✏️</a>
+              <a href="{{ url_for('fees.fees', student_id=s['id']) }}"
+                 class="btn btn-outline btn-sm btn-icon" title="Record Fee">💰</a>
+              <form method="POST" action="{{ url_for('students.delete_student', student_id=s['id']) }}"
+                    onsubmit="return confirm('Delete {{ s['name'] }}? This cannot be undone.')">
+                <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Delete">🗑</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">👨‍🎓</div>
+    <p>{{ 'No students found matching your search.' if search or course_filter else 'No students enrolled yet.' }}</p>
+    <a href="{{ url_for('students.add_student') }}" class="btn btn-primary">+ Add First Student</a>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

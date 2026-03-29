@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if course else 'Add' }} Course{% endblock %}
+{% block page_title %}{{ 'Edit' if course else 'Add' }} Course{% endblock %}
+{% block breadcrumb %}Home / Courses / {{ 'Edit' if course else 'New' }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:560px">
+  <div class="card-header">
+    <div class="card-title">{{ '✏️ Edit Course' if course else '➕ Add New Course' }}</div>
+    <a href="{{ url_for('courses.courses') }}" class="btn btn-outline btn-sm">← Back</a>
+  </div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label" for="name">Course Name <span class="required">*</span></label>
+        <input type="text" id="name" name="name" class="form-control"
+               placeholder="e.g. Mathematics, Science, English"
+               value="{{ course['name'] if course else '' }}" required>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="duration">Duration <span class="required">*</span></label>
+          <input type="text" id="duration" name="duration" class="form-control"
+                 placeholder="e.g. 3 Months, 1 Year"
+                 value="{{ course['duration'] if course else '' }}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fees">Monthly Fees (₹) <span class="required">*</span></label>
+          <input type="number" id="fees" name="fees" class="form-control"
+                 placeholder="e.g. 1500"
+                 min="0" step="0.01"
+                 value="{{ course['fees'] if course else '' }}" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="description">Description</label>
+        <textarea id="description" name="description" class="form-control"
+                  placeholder="Topics covered, prerequisites, etc.">{{ course['description'] if course else '' }}</textarea>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button type="submit" class="btn btn-primary">
+          {{ '💾 Save Changes' if course else '➕ Add Course' }}
+        </button>
+        <a href="{{ url_for('courses.courses') }}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

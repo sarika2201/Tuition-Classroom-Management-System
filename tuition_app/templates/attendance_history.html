@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Attendance History{% endblock %}
+{% block page_title %}Attendance History{% endblock %}
+{% block breadcrumb %}Home / Attendance / {{ student['name'] if student else '' }}{% endblock %}
+
+{% block content %}
+{% if student %}
+<div class="flex-between mb-6">
+  <div>
+    <h2 style="font-size:18px;font-weight:700">{{ student['name'] }}'s Attendance</h2>
+    <p class="text-muted text-sm">{{ total }} sessions recorded</p>
+  </div>
+  <a href="{{ url_for('attendance.attendance') }}" class="btn btn-outline btn-sm">← Back</a>
+</div>
+
+<!-- Summary -->
+<div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+  <div class="stat-card">
+    <div class="stat-icon green">✅</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ present }}</div>
+      <div class="stat-label">Present</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon red">❌</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ total - present }}</div>
+      <div class="stat-label">Absent</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon purple">📊</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ "{:.0f}".format(present / total * 100 if total > 0 else 0) }}%</div>
+      <div class="stat-label">Attendance Rate</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">📋 Full Attendance Record</div>
+  </div>
+  {% if records %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Date</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td class="td-muted">{{ loop.index }}</td>
+          <td class="fw-600">{{ r['date'] }}</td>
+          <td>
+            <span class="badge {{ 'badge-green' if r['status'] == 'Present' else 'badge-red' }}">
+              {{ r['status'] }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📋</div>
+    <p>No attendance records for this student.</p>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

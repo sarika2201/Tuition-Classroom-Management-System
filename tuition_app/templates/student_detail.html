@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}{{ student['name'] }}{% endblock %}
+{% block page_title %}Student Profile{% endblock %}
+{% block breadcrumb %}Home / Students / {{ student['name'] }}{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="card mb-6">
+  <div class="card-body">
+    <div class="detail-header">
+      <div class="detail-avatar">{{ student['name'][0].upper() }}</div>
+      <div class="detail-info">
+        <h2>{{ student['name'] }}</h2>
+        <p>{{ student['email'] or 'No email' }} • {{ student['phone'] or 'No phone' }}</p>
+        <div style="margin-top:8px">
+          {% if student['course_name'] %}
+            <span class="badge badge-blue">{{ student['course_name'] }}</span>
+            <span class="badge badge-gray" style="margin-left:6px">{{ student['duration'] }}</span>
+          {% else %}
+            <span class="badge badge-gray">Not enrolled in any course</span>
+          {% endif %}
+        </div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:flex-start">
+        <a href="{{ url_for('students.edit_student', student_id=student['id']) }}"
+           class="btn btn-outline btn-sm">✏️ Edit</a>
+        <a href="{{ url_for('fees.fees', student_id=student['id']) }}"
+           class="btn btn-primary btn-sm">💰 Record Fee</a>
+      </div>
+    </div>
+
+    <!-- Quick stats -->
+    <div class="info-grid">
+      <div class="info-item">
+        <label>Joined</label>
+        <p>{{ student['join_date'] or '—' }}</p>
+      </div>
+      <div class="info-item">
+        <label>Course Fee</label>
+        <p class="money">₹{{ "{:,.0f}".format(student['course_fees'] or 0) }}</p>
+      </div>
+      <div class="info-item">
+        <label>Total Paid</label>
+        <p class="money" style="color:var(--accent-green)">₹{{ "{:,.0f}".format(total_paid) }}</p>
+      </div>
+      <div class="info-item">
+        <label>Pending</label>
+        <p class="money" style="color:{{ 'var(--accent-red)' if pending > 0 else 'var(--accent-green)' }}">
+          {% if pending > 0 %}₹{{ "{:,.0f}".format(pending) }}{% else %}Cleared ✓{% endif %}
+        </p>
+      </div>
+      <div class="info-item">
+        <label>Attendance (last 30)</label>
+        <p>{{ present_count }} Present / {{ absent_count }} Absent</p>
+      </div>
+    </div>
+
+    {% if student['course_fees'] %}
+    <div class="fee-bar-wrap" style="margin-top:8px">
+      <span class="text-sm text-muted" style="min-width:80px">Fees paid</span>
+      <div class="fee-bar" style="height:8px">
+        {% set pct = [(total_paid / student['course_fees'] * 100) if student['course_fees'] > 0 else 0, 100]|min %}
+        <div class="fee-bar-fill {{ 'low' if pct < 40 else ('mid' if pct < 80 else '') }}"
+             style="width: {{ pct }}%"></div>
+      </div>
+      <span class="text-sm fw-600">{{ "{:.0f}".format(pct) }}%</span>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Payment History -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">💳 Payment History</div>
+    </div>
+    {% if payments %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Month</th><th>Amount</th><th>Date</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          {% for p in payments %}
+          <tr>
+            <td class="fw-600">{{ p['month'] }}</td>
+            <td class="money" style="color:var(--accent-green)">₹{{ "{:,.0f}".format(p['amount']) }}</td>
+            <td class="td-muted">{{ p['payment_date'] }}</td>
+            <td class="td-muted">{{ p['notes'] or '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:30px">
+      <div class="empty-icon">💸</div>
+      <p>No payments recorded.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Attendance History -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📋 Recent Attendance</div>
+    </div>
+    {% if attendance %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for a in attendance %}
+          <tr>
+            <td class="fw-600">{{ a['date'] }}</td>
+            <td>
+              <span class="badge {{ 'badge-green' if a['status'] == 'Present' else 'badge-red' }}">
+                {{ a['status'] }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:30px">
+      <div class="empty-icon">📋</div>
+      <p>No attendance records.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
